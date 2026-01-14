@@ -20,50 +20,56 @@
     weakentity/.style={rectangle, draw, rounded corners, double, align=left, minimum width=3.8cm},
     relationship/.style={diamond, draw, aspect=2, align=center, inner sep=1pt},
     ident/.style={diamond, draw, aspect=2, align=center, double, inner sep=1pt},
-    line/.style={-Latex}
+    line/.style={-Latex},
+    totalline/.style={-Latex, double}
 ]
 
 % Entities
-\node[entity] (section) {\textbf{Section}\\PK: course\_id, sec\_id,\\semester, year\\building\\room\_number\\time\_slot\_id};
+\node[entity] (section) {\textbf{Section}\\PK (composite):\\course\_id, sec\_id,\\semester, year\\building (SV)\\room\_number (SV)\\time\_slot\_id (SV)};
 
-\node[entity, right=3.8cm of section] (instructor) {\textbf{Instructor}\\PK: ID\\name\\dept\_name};
+\node[entity, right=3.8cm of section] (instructor) {\textbf{Instructor}\\PK: ID (SV)\\name (SV)\\dept\_name (SV)};
 
-\node[weakentity, below=2.8cm of section] (assignment) {\textbf{Assignment}\\\underline{partial key: assign\_no}\\title\\due\_date\\description\\max\_points\\submission\_type};
+\node[weakentity, below=2.8cm of section] (assignment) {\textbf{Assignment}\\\underline{partial key: assign\_no (SV)}\\title (SV)\\due\_date (SV)\\description (SV)\\max\_points (SV)\\submission\_type (SV)};
 
-\node[entity, left=3.8cm of assignment] (student) {\textbf{Student}\\PK: ID\\name\\dept\_name};
+\node[entity, left=3.8cm of assignment] (student) {\textbf{Student}\\PK: ID (SV)\\name (SV)\\dept\_name (SV)};
 
-\node[weakentity, below=2.8cm of assignment] (submission) {\textbf{Submission}\\\underline{partial key: submission\_no}\\submission\_date\\grade};
+\node[weakentity, below=2.8cm of assignment] (submission) {\textbf{Submission}\\\underline{partial key: submission\_no (SV)}\\submission\_date (SV)\\grade (SV)};
 
 % Relationships
 \node[ident, right=2.4cm of assignment] (hasassign) {Has\\Assignment};
 \node[relationship, above=1.4cm of assignment] (creates) {Creates};
-\node[ident, below=1.4cm of assignment] (submits) {Submits};
+\node[ident, below left=1.6cm and 1.5cm of assignment] (submits) {Submits};
+\node[ident, below right=1.6cm and 1.5cm of assignment] (assigned) {Assigned\\To};
 
 % Lines and cardinalities
 \draw[line] (section) -- node[above, sloped]{1} (hasassign);
-\draw[line] (hasassign) -- node[above, sloped]{N} (assignment);
+\draw[totalline] (hasassign) -- node[above, sloped]{N} (assignment);
 
 \draw[line] (instructor) -- node[above, sloped]{1} (creates);
 \draw[line] (creates) -- node[above, sloped]{N} (assignment);
 
 \draw[line] (student) -- node[above, sloped]{1} (submits);
-\draw[line] (submits) -- node[above, sloped]{N} (submission);
-\draw[line] (assignment) -- node[right]{1} (submits);
-\draw[line] (submission) -- node[right]{N} (assignment);
+\draw[totalline] (submits) -- node[above, sloped]{N} (submission);
+\draw[line] (assignment) -- node[above, sloped]{1} (assigned);
+\draw[totalline] (assigned) -- node[above, sloped]{N} (submission);
 
 \end{tikzpicture}
 \end{center}
 
+\vspace{0.4em}
+\noindent\textbf{Legend:} SV = simple, single-valued attribute. Composite attributes are explicitly labeled (e.g., composite PK). Double lines denote total participation.
+
 \subsection*{Entity/relationship details}
 \begin{itemize}
-    \item \textbf{Section} (strong entity): composite primary key (course\_id, sec\_id, semester, year). Attributes are single-valued and simple.
-    \item \textbf{Instructor} (strong entity): primary key ID, single-valued simple attributes.
-    \item \textbf{Assignment} (weak entity): partial key assign\_no, identified by \emph{HasAssignment} with Section (total participation on Assignment; each assignment belongs to exactly one section). Attributes are single-valued simple. Submission type is single-valued with domain \{file upload, text entry\}.
-    \item \textbf{Student} (strong entity): primary key ID, single-valued simple attributes.
-    \item \textbf{Submission} (weak entity/associative): identified by \emph{Submits} with Student and Assignment (total participation on Submission; each submission belongs to exactly one student and one assignment). Attributes are single-valued simple: submission\_date, grade.
+    \item \textbf{Section} (strong entity): composite primary key (course\_id, sec\_id, semester, year). Attributes are simple and single-valued (SV).
+    \item \textbf{Instructor} (strong entity): primary key ID, simple single-valued attributes.
+    \item \textbf{Assignment} (weak entity): partial key assign\_no, identified by \emph{HasAssignment} with Section (total participation on Assignment; each assignment belongs to exactly one section). Attributes are simple single-valued. Submission type is single-valued with domain \{file upload, text entry\}.
+    \item \textbf{Student} (strong entity): primary key ID, simple single-valued attributes.
+    \item \textbf{Submission} (weak entity): identified by \emph{Submits} with Student and \emph{AssignedTo} with Assignment (total participation on Submission; each submission belongs to exactly one student and one assignment). Attributes are simple single-valued: submission\_date, grade.
     \item \textbf{Creates} relationship: Instructor \textbf{1:N} Assignment. (An instructor can create many assignments; each assignment is created by one instructor.)
     \item \textbf{HasAssignment} identifying relationship: Section \textbf{1:N} Assignment, with total participation on Assignment.
-    \item \textbf{Submits} identifying relationship: Student \textbf{1:N} Submission, Assignment \textbf{1:N} Submission (i.e., Submission is an associative entity between Student and Assignment). Total participation on Submission.
+    \item \textbf{Submits} identifying relationship: Student \textbf{1:N} Submission, with total participation on Submission.
+    \item \textbf{AssignedTo} identifying relationship: Assignment \textbf{1:N} Submission, with total participation on Submission.
 \end{itemize}
 
 \section*{Question 2}
