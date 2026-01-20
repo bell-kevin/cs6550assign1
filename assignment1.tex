@@ -33,7 +33,7 @@
 
 \node[entity, left=3.8cm of assignment] (student) {\textbf{Student}\\PK: ID (SV)\\name (SV)\\dept\_name (SV)};
 
-\node[weakentity, below=2.8cm of assignment] (submission) {\textbf{Submission}\\\underline{partial key: submission\_no (SV)}\\submission\_date (SV)\\grade (SV)};
+\node[entity, below=2.8cm of assignment] (submission) {\textbf{Submission}\\PK (composite):\\ID, course\_id, sec\_id,\\semester, year, assign\_no\\submission\_date (SV)\\grade (SV)};
 
 % Relationships
 \node[ident, right=2.4cm of assignment] (hasassign) {Has\\Assignment};
@@ -65,7 +65,7 @@
     \item \textbf{Instructor} (strong entity): primary key ID, simple single-valued attributes.
     \item \textbf{Assignment} (weak entity): partial key assign\_no, identified by \emph{HasAssignment} with Section (total participation on Assignment; each assignment belongs to exactly one section). Attributes are simple single-valued. Submission type is single-valued with domain \{file upload, text entry\}.
     \item \textbf{Student} (strong entity): primary key ID, simple single-valued attributes.
-    \item \textbf{Submission} (weak entity): identified by \emph{Submits} with Student and \emph{AssignedTo} with Assignment (total participation on Submission; each submission belongs to exactly one student and one assignment). Attributes are simple single-valued: submission\_date, grade.
+    \item \textbf{Submission} (associative entity): composite primary key formed from the keys of Student and Assignment (student ID plus the Assignment key). Each submission belongs to exactly one student and one assignment; attributes are simple single-valued: submission\_date, grade.
     \item \textbf{Creates} relationship: Instructor \textbf{1:N} Assignment. (An instructor can create many assignments; each assignment is created by one instructor.)
     \item \textbf{HasAssignment} identifying relationship: Section \textbf{1:N} Assignment, with total participation on Assignment.
     \item \textbf{Submits} identifying relationship: Student \textbf{1:N} Submission, with total participation on Submission.
